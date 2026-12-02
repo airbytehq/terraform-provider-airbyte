@@ -1,0 +1,42 @@
+#!/usr/bin/env -S uv run --script --python 3.12
+# /// script
+# requires-python = ">=3.10,<3.14"
+# dependencies = []
+# ///
+"""Resolve unknown cron time zones when the API omits them from schedule responses."""
+
+from pathlib import Path
+
+TARGET = Path("internal/provider/connection_resource_sdk.go")
+ORIGINAL = (
+    "\t\tif schedulePriorData != nil {\n"
+    "\t\t\tr.Schedule.CronTimeZone = schedulePriorData.CronTimeZone\n"
+    "\t\t}"
+)
+PATCHED = (
+    "\t\tif schedulePriorData != nil && !schedulePriorData.CronTimeZone.IsUnknown() {\n"
+    "\t\t\tr.Schedule.CronTimeZone = schedulePriorData.CronTimeZone\n"
+    "\t\t} else {\n"
+    "\t\t\tr.Schedule.CronTimeZone = types.StringNull()\n"
+    "\t\t}"
+)
+
+
+def main() -> None:
+    content = TARGET.read_text(encoding="utf-8")
+    original_count = content.count(ORIGINAL)
+    patched_count = content.count(PATCHED)
+    if original_count == 0 and patched_count == 1:
+        print(f"{TARGET.name}: schedule refresh already patched, skipping")
+        return
+    if original_count != 1 or patched_count:
+        raise RuntimeError(
+            f"{TARGET}: expected one unpatched schedule time zone mapping; "
+            "check the generated refresh function and update the patch."
+        )
+    TARGET.write_text(content.replace(ORIGINAL, PATCHED), encoding="utf-8")
+    print(f"{TARGET.name}: resolve unknown cron time zones during schedule refresh")
+
+
+if __name__ == "__main__":
+    main()

@@ -149,8 +149,10 @@ func (r *ConnectionResourceModel) RefreshFromSharedConnectionResponse(ctx contex
 		r.Schedule.BasicTiming = types.StringPointerValue(resp.Schedule.BasicTiming)
 		r.Schedule.CronExpression = types.StringPointerValue(resp.Schedule.CronExpression)
 		r.Schedule.ScheduleType = types.StringValue(string(resp.Schedule.ScheduleType))
-		if schedulePriorData != nil {
+		if schedulePriorData != nil && !schedulePriorData.CronTimeZone.IsUnknown() {
 			r.Schedule.CronTimeZone = schedulePriorData.CronTimeZone
+		} else {
+			r.Schedule.CronTimeZone = types.StringNull()
 		}
 		r.SourceID = types.StringValue(resp.SourceID)
 		r.Status = types.StringValue(string(resp.Status))
