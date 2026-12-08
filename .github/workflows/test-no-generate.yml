@@ -77,6 +77,11 @@ jobs:
           cache: true
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
       - name: Regenerate docs
         run: uvx --from=poethepoet poe docs-generate
       - name: Check for docs drift
@@ -108,11 +113,11 @@ jobs:
       matrix:
         # list whatever Terraform versions here you would like to support
         terraform:
-          - '1.0.*'
-          - '1.1.*'
-          - '1.2.*'
-          - '1.3.*'
-          - '1.4.*'
+          - '1.0.11'
+          - '1.1.9'
+          - '1.2.9'
+          - '1.3.10'
+          - '1.4.7'
     steps:
       - uses: actions/checkout@8f4b7f84864484a7bf31766abe9204da3cbe65b3 # v3.5.0
       - uses: actions/setup-go@4d34df0c2316fe8122ab82dc22947d607c0c91f9 # v4.0.0
