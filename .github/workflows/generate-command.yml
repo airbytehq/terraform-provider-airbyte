@@ -209,6 +209,11 @@ jobs:
                       internal/sdk/
                   retention-days: 7
 
+            - name: Setup Terraform
+              uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+              with:
+                  terraform_version: "1.17.1"
+                  terraform_wrapper: false
             - name: Regenerate docs
               run: uvx --from=poethepoet poe docs-generate
 
